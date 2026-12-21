@@ -1,3 +1,5 @@
+@use 'sass:map';
+
 // Matches the topbar palette
 $surface: #171a23;
 $surface-2: #202431;
@@ -59,7 +61,7 @@ button {
   padding: 0 4px;
   border-radius: 9px;
   border: 2px solid $surface;
-  background: map-get($types, error);
+  background: map.get($types, error);
   color: #fff;
   font-size: 10px;
   font-weight: 700;
@@ -180,8 +182,10 @@ button {
 .inline-error {
   margin: 0;
   padding: 8px 16px;
-  background: rgba(map-get($types, error), 0.12);
-  color: map-get($types, error);
+  // background: rgba(map-get($types, error), 0.12);
+    background: rgba(map.get($types, error), 0.12);
+  // color: map-get($types, error);
+  color: map.get($types, error);
   font-size: 12px;
 }
 
@@ -326,7 +330,8 @@ time {
     }
 
     &.danger:hover {
-      color: map-get($types, error);
+      // color: map-get($types, error);
+      color: map.get($types, error);
     }
 
     &:focus-visible {
