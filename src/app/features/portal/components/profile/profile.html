@@ -1,0 +1,235 @@
+<div class="profile-page">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h1>My Profile</h1>
+      <p>View and manage your profile information.</p>
+    </div>
+    <span class="profile-status">Profile Management</span>
+  </div>
+
+  @if (loading()) {
+  <p>Loading profile...</p>
+  } @else {
+
+  <div class="profile-layout">
+
+    <!-- LEFT: Profile Overview (shows last saved data) -->
+    <aside class="profile-sidebar">
+
+      @if (profile(); as p) {
+      <div class="profile-card">
+
+        <div class="avatar-wrapper">
+
+          <div class="avatar">
+            @if (imageUrl(); as url) {
+            <img [src]="url" alt="Profile photo" />
+            } @else {
+            {{ initial() }}
+            }
+          </div>
+
+          <input #fileInput type="file" hidden accept="image/png,image/jpeg,image/webp"
+            (change)="onImageSelected($event)" />
+
+          <button class="camera-btn" type="button" title="Change profile image"
+            (click)="fileInput.click()">
+            <span>📷</span>
+          </button>
+        </div>
+
+        @if (imageUrl()) {
+        <button class="remove-image" type="button" (click)="removeImage()">
+          Remove photo
+        </button>
+        }
+
+        <h2>{{ p.name }}</h2>
+        <p class="designation">{{ p.title }}</p>
+
+        <div class="profile-stats">
+          <div>
+            <strong>5+</strong>
+            <span>Projects</span>
+          </div>
+          <div>
+            <strong>2+</strong>
+            <span>Years Exp.</span>
+          </div>
+          <div>
+            <strong>100%</strong>
+            <span>Dedication</span>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="contact-card">
+        <h3>Contact Information</h3>
+
+        <div class="contact-item">
+          <span>✉</span>
+          <p>{{ p.email }}</p>
+        </div>
+
+        <div class="contact-item">
+          <span>☎</span>
+          <p>{{ p.phone }}</p>
+        </div>
+
+        <div class="contact-item">
+          <span>⌖</span>
+          <p>{{ p.location }}</p>
+        </div>
+      </div>
+      }
+
+    </aside>
+
+    <!-- RIGHT: Profile Form -->
+    <section class="profile-content">
+
+      <!-- Tabs -->
+      <div class="profile-tabs">
+        <button type="button" [class.active]="activeTab() === 'personal'" (click)="setTab('personal')">
+          Personal Info @if (tabHasError('personal') && profileForm.touched) { <span class="tab-error">●</span> }
+        </button>
+
+        <button type="button" [class.active]="activeTab() === 'professional'" (click)="setTab('professional')">
+          Professional Info @if (tabHasError('professional') && profileForm.touched) { <span class="tab-error">●</span>
+          }
+        </button>
+
+        <button type="button" [class.active]="activeTab() === 'social'" (click)="setTab('social')">
+          Social Links
+        </button>
+      </div>
+
+      <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" novalidate>
+
+        <!-- PERSONAL INFORMATION -->
+        @if (activeTab() === 'personal') {
+        <div class="form-section">
+          <h2>Personal Information</h2>
+          <p>Update your personal details here.</p>
+
+          <div class="form-grid">
+
+            <div class="form-group">
+              <label for="name">Full Name *</label>
+              <input id="name" type="text" formControlName="name" [class.invalid]="isInvalid('name')">
+              @if (isInvalid('name')) { <small class="error-text">Full name is required.</small> }
+            </div>
+
+            <div class="form-group">
+              <label for="location">Location *</label>
+              <input id="location" type="text" formControlName="location" [class.invalid]="isInvalid('location')">
+              @if (isInvalid('location')) { <small class="error-text">Location is required.</small> }
+            </div>
+
+            <div class="form-group">
+              <label for="email">Email Address *</label>
+              <input id="email" type="email" formControlName="email" [class.invalid]="isInvalid('email')">
+              @if (isInvalid('email')) { <small class="error-text">Enter a valid email address.</small> }
+            </div>
+
+            <div class="form-group">
+              <label for="phone">Phone Number *</label>
+              <input id="phone" type="text" formControlName="phone" [class.invalid]="isInvalid('phone')">
+              @if (isInvalid('phone')) { <small class="error-text">Phone number is required.</small> }
+            </div>
+
+            <div class="form-group full-width">
+              <label for="about">Biography *</label>
+              <textarea id="about" rows="5" formControlName="about" [class.invalid]="isInvalid('about')"></textarea>
+              @if (isInvalid('about')) { <small class="error-text">Biography is required.</small> }
+            </div>
+
+          </div>
+        </div>
+        }
+
+        <!-- PROFESSIONAL INFORMATION -->
+        @if (activeTab() === 'professional') {
+        <div class="form-section">
+          <h2>Professional Information</h2>
+          <p>Manage your professional details.</p>
+
+          <div class="form-grid">
+
+            <div class="form-group">
+              <label for="title">Designation *</label>
+              <input id="title" type="text" formControlName="title" [class.invalid]="isInvalid('title')">
+              @if (isInvalid('title')) { <small class="error-text">Designation is required.</small> }
+            </div>
+
+            <div class="form-group">
+              <label for="tagline">Tagline *</label>
+              <input id="tagline" type="text" formControlName="tagline" [class.invalid]="isInvalid('tagline')">
+              @if (isInvalid('tagline')) { <small class="error-text">Tagline is required.</small> }
+            </div>
+
+            <div class="form-group">
+              <label for="resume">Resume (PDF, max 5 MB)</label>
+              <!-- no formControlName: the file is not part of the reactive form values -->
+              <input id="resume" type="file" accept="application/pdf" (change)="onResumeSelected($event)" />
+
+              @if (resumeName(); as name) {
+              <small class="file-info">
+                @if (savedResumeUrl(); as url) {
+                <a [href]="url" target="_blank" rel="noopener">{{ name }}</a>
+                } @else {
+                {{ name }} (uploads when you save)
+                }
+                <button type="button" class="link-btn" (click)="removeResume()">Remove</button>
+              </small>
+              }
+            </div>
+
+          </div>
+        </div>
+        }
+
+        <!-- SOCIAL LINKS -->
+        @if (activeTab() === 'social') {
+        <div class="form-section">
+          <h2>Social Media Links</h2>
+          <p>Connect your social media profiles.</p>
+
+          <div class="form-grid" formGroupName="socialLinks">
+            @for (key of socialKeys; track key) {
+            <div class="form-group full-width">
+              <label [for]="'social-' + key">{{ key | titlecase }}</label>
+              <input [id]="'social-' + key" type="url" [formControlName]="key" [placeholder]="'Enter ' + key + ' URL'">
+            </div>
+            }
+          </div>
+        </div>
+        }
+
+        @if (message(); as msg) {
+        <p class="form-message" [class.success]="msg.type === 'success'" [class.error]="msg.type === 'error'">
+          {{ msg.text }}
+        </p>
+        }
+
+        <!-- ACTION BUTTONS -->
+        <div class="form-actions">
+          <button type="button" class="btn-reset" (click)="resetForm()" [disabled]="saving() || profileForm.pristine">
+            Reset
+          </button>
+
+          <button type="submit" class="btn-save" [disabled]="saving() || profileForm.pristine">
+            {{ saving() ? 'Saving...' : 'Save Changes' }}
+          </button>
+        </div>
+
+      </form>
+
+    </section>
+
+  </div>
+  }
+</div>
