@@ -45,5 +45,5 @@ __screenshots__/
 .DS_Store
 Thumbs.db
 
-#ignore 
-src/environments/*
+# Angular environment files
+/src/environments/
